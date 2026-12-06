@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Three-Tier Application</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f5f9;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            max-width: 500px;
+            margin: auto;
+            border-radius: 12px;
+        }
+
+        input {
+            padding: 12px;
+            width: 70%;
+        }
+
+        button {
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        li {
+            margin: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Three-Tier Application</h1>
+
+    <p>Frontend: Nginx</p>
+    <p>Backend: Python Flask</p>
+    <p>Database: MySQL</p>
+
+    <input id="message" placeholder="Enter your message">
+
+    <button onclick="saveMessage()">Save</button>
+
+    <h2>Stored Messages</h2>
+
+    <ul id="messages"></ul>
+
+</div>
+
+<script>
+
+async function saveMessage() {
+
+    const message = document.getElementById("message").value;
+
+    const response = await fetch("/api/messages", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({message: message})
+    });
+
+    if (response.ok) {
+        document.getElementById("message").value = "";
+        loadMessages();
+    } else {
+        alert("Unable to save message");
+    }
+}
+
+
+async function loadMessages() {
+
+    const response = await fetch("/api/messages");
+
+    const messages = await response.json();
+
+    const list = document.getElementById("messages");
+
+    list.innerHTML = "";
+
+    messages.forEach(item => {
+
+        const li = document.createElement("li");
+
+        li.textContent = item.message;
+
+        list.appendChild(li);
+
+    });
+}
+
+loadMessages();
+
+</script>
+
+</body>
+</html>
